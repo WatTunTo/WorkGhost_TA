@@ -1249,7 +1249,7 @@ GameObject:
   - component: {fileID: 458366074}
   - component: {fileID: 458366073}
   m_Layer: 0
-  m_Name: PerformanceStats
+  m_Name: F3PerformanceStats
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6156,6 +6156,7 @@ SceneRoots:
   - {fileID: 1964602099}
   - {fileID: 1851839169}
   - {fileID: 1994331688}
+  - {fileID: 458366074}
   - {fileID: 796452173}
   - {fileID: 756429430}
   - {fileID: 1365318097}
@@ -6167,4 +6168,3 @@ SceneRoots:
   - {fileID: 1473791742}
   - {fileID: 886841726}
   - {fileID: 1637353348}
-  - {fileID: 458366074}
