@@ -17,17 +17,36 @@ public class Projectile : MonoBehaviour
     void Update()
     {
         float moveDistance = speed * Time.deltaTime;
+        bool reflected = gameObject.CompareTag("ReflectedProjectile");
 
-        if (Physics.Raycast(transform.position, direction, out RaycastHit hit, moveDistance))
+        // ยิง Ray ล่วงหน้า (ไม่สนใจ Trigger) เพื่อกันกระสุนทะลุกำแพง
+        if (Physics.Raycast(transform.position, direction, out RaycastHit hit,
+                            moveDistance, ~0, QueryTriggerInteraction.Ignore))
         {
-            if (hit.collider.CompareTag("Ghost"))
-            {
-                GhostHealth ghostHealth = hit.collider.GetComponentInParent<GhostHealth>();
-                if (ghostHealth != null)
-                    ghostHealth.TakeDamage(damage);
+            Collider col = hit.collider;
 
-                Destroy(gameObject);
-                return;
+            if (col.GetComponentInParent<Projectile>() == null)
+            {
+                GhostHealth ghostHealth = col.GetComponentInParent<GhostHealth>();
+                bool hitPlayer = col.GetComponentInParent<PlayerHealth>() != null;
+
+                if (ghostHealth != null)
+                {
+                    // เฉพาะกระสุนที่สะท้อนแล้วเท่านั้นที่ทำร้ายผี กระสุนปกติผ่านตัวผีไป
+                    if (reflected)
+                    {
+                        ghostHealth.TakeDamage(damage);
+                        Destroy(gameObject);
+                        return;
+                    }
+                }
+                else if (!hitPlayer)
+                {
+                    // ไม่ใช่ผี ไม่ใช่ผู้เล่น = กำแพง/สิ่งกีดขวาง
+                    Destroy(gameObject);
+                    return;
+                }
+                // โดนผู้เล่น: ปล่อยให้ OnTriggerEnter จัดการ (เพื่อให้ Parry ทำงานก่อน)
             }
         }
 
@@ -37,8 +56,7 @@ public class Projectile : MonoBehaviour
     public void SetDirection(Vector3 dir)
     {
         direction = dir.normalized;
-        
-        // หมุน Projectile ไปทางที่ยิง (ถ้าต้องการ)
+
         if (direction != Vector3.zero)
         {
             transform.rotation = Quaternion.LookRotation(direction);
@@ -47,14 +65,11 @@ public class Projectile : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        // ถ้าเป็นกระสุนที่สะท้อนแล้ว ไม่ทำร้าย Player
         if (gameObject.tag == "ReflectedProjectile")
         {
-            // โดนผีเท่านั้น
             if (other.CompareTag("Ghost"))
             {
-                // ทำให้ผีตาย (ต้องมี Script GhostHealth)
-                GhostHealth ghostHealth = other.GetComponent<GhostHealth>();
+                GhostHealth ghostHealth = other.GetComponentInParent<GhostHealth>();
                 if (ghostHealth != null)
                 {
                     ghostHealth.TakeDamage(damage);
@@ -62,7 +77,6 @@ public class Projectile : MonoBehaviour
                 Destroy(gameObject);
             }
 
-            // โดนกำแพง
             if (other.CompareTag("Wall"))
             {
                 Destroy(gameObject);
@@ -70,7 +84,6 @@ public class Projectile : MonoBehaviour
         }
         else
         {
-            // กระสุนปกติ - โดน Player
             if (other.CompareTag("Player"))
             {
                 PlayerHealth playerHealth = other.GetComponent<PlayerHealth>();
@@ -81,7 +94,6 @@ public class Projectile : MonoBehaviour
                 Destroy(gameObject);
             }
 
-            // โดนกำแพง
             if (other.CompareTag("Wall"))
             {
                 Destroy(gameObject);

@@ -12,8 +12,8 @@ public class PlayerHealth : MonoBehaviour
     public Sprite fullHeart;
     public Sprite emptyHeart;
 
-    [Header("Game Over")]
-    public GameObject gameOverPanel; // Panel แสดงเมื่อตาย
+    [Header("Game Over (ใช้เมื่อไม่มี StageManager เท่านั้น)")]
+    public GameObject gameOverPanel;
 
     void Start()
     {
@@ -23,17 +23,26 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+        if (currentHealth <= 0) return; // ตายแล้ว ไม่รับดาเมจซ้ำ
+
         currentHealth -= damage;
         currentHealth = Mathf.Max(currentHealth, 0);
-        
+
         UpdateHealthUI();
-        
+
         Debug.Log("Player Hit! Health: " + currentHealth);
 
         if (currentHealth <= 0)
         {
             Die();
         }
+    }
+
+    // เติมเลือดเต็ม (StageManager เรียกตอนเริ่มด่านใหม่หลังตาย)
+    public void ResetHealth()
+    {
+        currentHealth = maxHealth;
+        UpdateHealthUI();
     }
 
     void UpdateHealthUI()
@@ -54,13 +63,22 @@ public class PlayerHealth : MonoBehaviour
     void Die()
     {
         Debug.Log("Player Died!");
-        
+
+        // ระบบด่าน/โอกาส จัดการต่อ
+        if (StageManager.instance != null)
+        {
+            StageManager.instance.OnPlayerDied();
+            return;
+        }
+
+        // กรณีไม่มี StageManager ใช้แบบเดิม
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(true);
         }
 
-        // หยุดเวลา หรือ ปิดการควบคุม
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         Time.timeScale = 0f;
     }
 

@@ -7,7 +7,8 @@ public class GhostHealth : MonoBehaviour
     private int currentHealth;
     public int scoreValue = 100;
 
-    void Start()
+    // ใช้ Awake แทน Start เพื่อไม่ให้เขียนทับค่า SetBonusHealth ที่เรียกหลัง Instantiate
+    void Awake()
     {
         currentHealth = baseHealth;
     }
@@ -30,19 +31,17 @@ public class GhostHealth : MonoBehaviour
 
     void Die()
     {
-        ScoreManager scoreManager = FindObjectOfType<ScoreManager>();
+        ScoreManager scoreManager = FindFirstObjectByType<ScoreManager>();
         if (scoreManager != null)
         {
             scoreManager.AddScore(scoreValue);
         }
-        
-        WaveManager wave = FindObjectOfType<WaveManager>();
-        if (wave != null)
+
+        if (StageManager.instance != null)
         {
-            wave.EnemyDied();
+            StageManager.instance.EnemyDied();
         }
 
         Destroy(gameObject);
     }
-
 }
